@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <title>CosyEdit2 Demo</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- MathJax -->
+    <script>
+        MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] } };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* ─── Design Tokens ─────────────────────────────────────── */
+        :root {
+            --bg:            #f2f1ee;
+            --surface:       #ffffff;
+            --surface-2:     #f8f7f5;
+            --border:        #e4e2dc;
+            --border-light:  #edecea;
+            --primary:       #1b3a5c;
+            --accent:        #1d5abf;
+            --accent-light:  #dbeafe;
+            --text:          #1a1f2e;
+            --text-2:        #44546a;
+            --text-muted:    #8b95a6;
+
+            /* Edit highlight palette */
+            --del-bg:        #fff0f0;
+            --del-text:      #b91c1c;
+            --del-border:    #f87171;
+            --ins-bg:        #eef4ff;
+            --ins-text:      #1d4ed8;
+            --ins-border:    #93c5fd;
+            --sub-old-bg:    #fffaeb;
+            --sub-old-text:  #854d0e;
+            --sub-old-border:#f59e0b;
+            --sub-new-bg:    #f0fdf4;
+            --sub-new-text:  #15803d;
+            --sub-new-border:#4ade80;
+
+            --our-bg:        #eef6ff;
+            --our-border:    #3b82f6;
+            --radius-lg:     16px;
+            --radius-md:     10px;
+            --radius-sm:     6px;
+            --shadow-card:   0 2px 8px rgba(0,0,0,0.06), 0 8px 32px rgba(0,0,0,0.06);
+            --shadow-sm:     0 1px 4px rgba(0,0,0,0.07);
+        }
+
+        /* ─── Base ───────────────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        a { color: var(--accent); }
+
+        /* ─── Page Container ─────────────────────────────────────── */
+        .page-wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+        /* ─── Section Cards ──────────────────────────────────────── */
+        .demo-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-light);
+            padding: 52px 56px;
+            margin: 44px 0;
+        }
+
+        @media (max-width: 768px) {
+            .demo-card { padding: 32px 20px; }
+        }
+
+        /* ─── Section Title ──────────────────────────────────────── */
+        .section-title {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .section-title h2 {
+            font-size: 1.9rem;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .section-title p {
+            color: var(--text-2);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .section-divider {
+            width: 64px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 2px;
+            margin: 14px auto 36px;
+        }
+
+        /* ─── Legend ─────────────────────────────────────────────── */
+        .edit-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 12px 18px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: 32px;
+            align-items: center;
+        }
+
+        .edit-legend .legend-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            margin-right: 4px;
+        }
+
+        .legend-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            padding: 3px 10px;
+            border-radius: 20px;
+            border: 1px solid;
+        }
+
+        .legend-chip.del  { background: var(--del-bg);     color: var(--del-text);     border-color: var(--del-border);     }
+        .legend-chip.ins  { background: var(--ins-bg);     color: var(--ins-text);     border-color: var(--ins-border);     }
+        .legend-chip.sold { background: var(--sub-old-bg); color: var(--sub-old-text); border-color: var(--sub-old-border); }
+        .legend-chip.snew { background: var(--sub-new-bg); color: var(--sub-new-text); border-color: var(--sub-new-border); }
+
+        /* ─── Task Section ───────────────────────────────────────── */
+        .task-block { margin-bottom: 48px; }
+        .task-block:last-child { margin-bottom: 0; }
+
+        .task-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .task-heading h3 {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .task-icon {
+            width: 36px; height: 36px;
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            border: 1.5px solid;
+        }
+        .task-icon.icon-ins {
+            background: var(--ins-bg);
+            color: var(--ins-text);
+            border-color: var(--ins-border);
+        }
+        .task-icon.icon-del {
+            background: var(--del-bg);
+            color: var(--del-text);
+            border-color: var(--del-border);
+        }
+        .task-icon.icon-sub {
+            background: var(--sub-old-bg);
+            color: var(--sub-old-text);
+            border-color: var(--sub-old-border);
+        }
+
+        hr.task-sep {
+            border: none;
+            border-top: 1px dashed var(--border);
+            margin: 44px 0;
+        }
+
+        /* ─── Example Block ──────────────────────────────────────── */
+        .example-block {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .example-topbar {
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .lang-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            padding: 2px 9px;
+            border-radius: 20px;
+            color: #fff;
+            background: var(--primary);
+        }
+
+        .lang-badge.zh { background: #7c3aed; }
+        .lang-badge.ja { background: #c2410c; }
+        .lang-badge.ko { background: #047857; }
+
+        .example-label {
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-2);
+        }
+
+        .example-body { padding: 20px 20px 24px; }
+
+        /* ─── Transcript Grid ────────────────────────────────────── */
+        .transcript-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .transcript-grid { grid-template-columns: 1fr; }
+        }
+
+        .t-box {
+            border-radius: var(--radius-sm);
+            padding: 13px 15px;
+            font-size: 0.9rem;
+            line-height: 1.75;
+        }
+
+        .t-box.orig {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+        }
+
+        .t-box.edit {
+            background: #f4fbf6;
+            border: 1px solid #a7f3d0;
+        }
+
+        .t-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            margin-bottom: 7px;
+        }
+
+        /* ─── Inline Edit Highlights ─────────────────────────────── */
+        .h-ins {
+            background: var(--ins-bg);
+            color: var(--ins-text);
+            font-weight: 600;
+            padding: 1px 5px;
+            border-radius: 4px;
+            border: 1px solid var(--ins-border);
+        }
+
+
+
+        .h-del {
+            background: var(--del-bg);
+            color: var(--del-text);
+            text-decoration: line-through;
+            text-decoration-color: var(--del-border);
+            text-decoration-thickness: 1.5px;
+            padding: 1px 5px;
+            border-radius: 4px;
+            border: 1px solid var(--del-border);
+        }
+
+        
+
+        .h-sold {
+            background: var(--sub-old-bg);
+            color: var(--sub-old-text);
+            padding: 1px 5px;
+            border-radius: 4px;
+            border: 1px solid var(--sub-old-border);
+        }
+
+        .h-snew {
+            background: var(--sub-new-bg);
+            color: var(--sub-new-text);
+            font-weight: 600;
+            padding: 1px 5px;
+            border-radius: 4px;
+            border: 1px solid var(--sub-new-border);
+        }
+
+        /* ─── Audio Table ────────────────────────────────────────── */
+        .audio-scroll { overflow-x: auto; border-radius: var(--radius-sm); }
+
+        .audio-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .audio-tbl th {
+            background: var(--surface-2);
+            color: var(--text-2);
+            font-weight: 600;
+            text-align: center;
+            padding: 10px 10px 8px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+            border-right: 1px solid var(--border-light);
+        }
+
+        .audio-tbl th:last-child { border-right: none; }
+
+        .audio-tbl td {
+            padding: 14px 8px;
+            text-align: center;
+            vertical-align: middle;
+            border-right: 1px solid var(--border-light);
+        }
+
+        .audio-tbl td:last-child { border-right: none; }
+
+        /* "Our model" column highlight */
+        .audio-tbl .col-ours th {
+            background: var(--our-bg);
+            color: var(--accent);
+            border-top: 2px solid var(--our-border);
+            border-left: 1.5px solid var(--our-border);
+            border-right: 1.5px solid var(--our-border);
+        }
+
+        .audio-tbl .col-ours td {
+            background: var(--our-bg);
+            border-left: 1.5px solid #93c5fd;
+            border-right: 1.5px solid #93c5fd;
+        }
+
+        .ours-tag {
+            display: block;
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        .gt-tag {
+            display: block;
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: #059669;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        .zs-tag {
+            display: block;
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: #059669;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        /* ─── Audio Note / Hint ──────────────────────────────────── */
+        .audio-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin: 18px 0;
+            padding: 9px 14px;
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            border-left: 3px solid #f59e0b;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            color: #78350f;
+            line-height: 1.55;
+        }
+
+        .audio-note-icon {
+            font-size: 0.95rem;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        audio {
+            display: block;
+            width: 170px;
+            height: 36px;
+            margin: 0 auto;
+        }
+
+        /* ─── ZS-TTS Prompt Box ──────────────────────────────────── */
+        .tts-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .tts-info-grid { grid-template-columns: 1fr; }
+        }
+
+        .tts-info-box {
+            border-radius: var(--radius-sm);
+            padding: 13px 15px;
+            font-size: 0.9rem;
+            line-height: 1.75;
+        }
+
+        .tts-info-box.prompt-box {
+            background: #fffaeb;
+            border: 1px solid #fcd34d;
+        }
+
+        .tts-info-box.target-box {
+            background: #f4fbf6;
+            border: 1px solid #a7f3d0;
+        }
+
+        /* ─── Subset Header ──────────────────────────────────────── */
+        .subset-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .subset-heading h3 {
+            font-size: 1.15rem;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .subset-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        .subset-badge.standard { background: #dbeafe; color: #1d4ed8; }
+        .subset-badge.hard     { background: #fef3c7; color: #92400e; }
+
+        /* ─── Multilingual TTS Demo ─────────────────────────────── */
+        .multilingual-list {
+            display: grid;
+            gap: 24px;
+        }
+
+        .multilingual-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sample-id {
+            margin-left: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 3px 9px;
+        }
+
+        @media (max-width: 600px) {
+            .sample-id { margin-left: 0; }
+        }
+
+        /* ─── Original-page preserved styles ────────────────────── */
+        .image-container {
+            display: flex; justify-content: center; align-items: center; margin-bottom: 20px;
+        }
+        .image-container img { margin-right: 20px; max-width: 100%; }
+        .image-container img:last-child { margin-right: 0; }
+
+        .circled {
+            display: inline-block;
+            border: 1.4px solid black;
+            border-radius: 50%;
+            padding: 0 4px;
+            line-height: 1.1;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 0.92em;
+            text-shadow: 0.2px 0 0 currentColor, -0.2px 0 0 currentColor;
+        }
+
+        /* ─── Headings in original-style cards ───────────────────── */
+        .card-classic {
+            background: var(--surface);
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+            padding: 50px 50px;
+            margin: 16px 0;
+            border: 1px solid var(--border-light);
+        }
+
+        @media (max-width: 768px) {
+            .card-classic { padding: 28px 18px; }
+        }
+
+        .card-classic h2 {
+            color: var(--primary);
+            margin-bottom: 24px;
+        }
+
+        .card-classic p {
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        /* Hero */
+        .hero-title h2 {
+            font-size: 2rem;
+            color: var(--primary);
+            line-height: 1.25;
+            margin-bottom: 40px;
+        }
+
+        .hero-title .authors {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 6px;
+        }
+
+        /* Advantages */
+        .advantages li { margin-bottom: 10px; }
+
+        /* Contents */
+        .toc li { margin-bottom: 4px; }
+        .toc a { color: var(--accent); font-weight: 500; }
+
+        /* ─── Responsive tweaks ──────────────────────────────────── */
+        @media (max-width: 900px) {
+            .demo-card { padding: 28px 18px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page-wrap py-5">
+
+    <!-- ═══════════════════════ HEADER / ABSTRACT ═══════════════════════ -->
+    <div class="card-classic">
+        <div class="text-center hero-title">
+            <h2>CosyEdit2: Speech-Editing-Oriented Reinforcement Learning Unlocks Better Zero-Shot TTS</h2>
+        </div>
+
+        <p class="mt-4" style="line-height:1.9; font-size:1.02rem;">
+            <b>Abstract:</b>
+            Speech editing and zero-shot Text-to-Speech (TTS) share a similar generative foundation conditioned on speech prompts, yet speech editing demands far stricter local acoustic consistency with surrounding unedited content. While prior work has shown that Supervised Fine-Tuning (SFT) enables TTS models to acquire functional editing capability, this approach remains fundamentally bottlenecked by imperfect paired editing data and coarse-grained optimization signals. To address these limitations, we propose CosyEdit2, a speech editing model built on a two-stage post-training framework that progresses from supervised editing initialization to editing-oriented Group Relative Policy Optimization (GRPO) over target-speech-free data. Extensive experiments demonstrate that CosyEdit2 not only substantially advances speech editing performance, but also unlocks better zero-shot TTS capability, revealing a deeper mutual relationship between the two tasks.
+        </p>
+        
+        <div class="image-container">
+            <img src="pics/CosyEdit2_Overview.png" alt="CosyEdit2 Overview"
+             style="max-width:1024px; width:90%;margin:26px auto;">
+        </div>
+
+        <p><b>Contents</b></p>
+        <ul class="toc">
+            <li><a href="#speech-editing-demo">Speech Editing Demo</a>
+                <ul>
+                    <li><a href="#task-insertion">Insertion Task</a></li>
+                    <li><a href="#task-deletion">Deletion Task</a></li>
+                    <li><a href="#task-substitution">Substitution Task</a></li>
+                </ul>
+            </li>
+            <li><a href="#zero-shot-tts-demo">Zero-Shot TTS Demo</a></li>
+            <li><a href="#multilingual-zero-shot-tts-demo">Multilingual Zero-Shot TTS Demo</a></li>
+        </ul>
+    </div>
+
+
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         SPEECH EDITING DEMO
+    ═══════════════════════════════════════════════════════════════ -->
+    <div class="demo-card" id="speech-editing-demo">
+
+        <div class="section-title">
+            <h2>Speech Editing Demo</h2>
+            <p>Insertion · Deletion · Substitution — English &amp; Chinese</p>
+        </div>
+        <div class="section-divider"></div>
+
+        <!-- Legend -->
+        <div class="edit-legend">
+            <span class="legend-label">Highlights:</span>
+            <span class="legend-chip ins">Inserted text</span>
+            <span class="legend-chip del"><s>Deleted</s> text</span>
+            <span class="legend-chip sold">Original phrase</span>
+            <span class="legend-chip snew">Substituted phrase</span>
+        </div>
+
+
+        <!-- ══════ INSERTION ══════ -->
+        <div class="task-block" id="task-insertion">
+            <div class="task-heading">
+                <div class="task-icon icon-ins">＋</div>
+                <h3>Insertion Task</h3>
+            </div>
+
+            <!-- EN Insertion -->
+            <div class="example-block">
+                <div class="example-topbar">
+                    <span class="lang-badge">EN</span>
+                    <span class="example-label">English Example</span>
+                </div>
+                <div class="example-body">
+                    <div class="transcript-grid">
+                        <div class="t-box orig">
+                            <div class="t-label">Original Transcript</div>
+                            <div>One who performs conjurations is called a conjurer or conjuror</div>
+                        </div>
+                        <div class="t-box edit">
+                            <div class="t-label">Edited Transcript</div>
+                            <div>One who performs conjurations is <span class="h-ins">commonly</span> called a conjurer or conjuror</div>
+                        </div>
+                    </div>
+                    <!-- Audio table injected by JS -->
+                    <div class="audio-scroll">
+                        <div class="audio-comparison" data-section="speechEdit" data-index="3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ZH Insertion -->
+            <div class="example-block">
+                <div class="example-topbar">
+                    <span class="lang-badge zh">ZH</span>
+                    <span class="example-label">Chinese Example</span>
+                </div>
+                <div class="example-body">
+                    <div class="transcript-grid">
+                        <div class="t-box orig">
+                            <div class="t-label">原始文本</div>
+                            <div>防止因过快而过急而出现处置风险</div>
+                        </div>
+                        <div class="t-box edit">
+                            <div class="t-label">编辑后文本</div>
+                            <div>防止因<span class="h-ins">操作</span>过快而过急而出现处置风险</div>
+                        </div>
+                    </div>
+                    <div class="audio-scroll">
+                        <div class="audio-comparison" data-section="speechEdit" data-index="0"></div>
+                    </div>
+                </div>
+            </div>
+        </div><!-- /insertion -->
+
+        <hr class="task-sep">
+
+        <!-- ══════ DELETION ══════ -->
+        <div class="task-block" id="task-deletion">
+            <div class="task-heading">
+                <div class="task-icon icon-del">－</div>
+                <h3>Deletion Task</h3>
+            </div>
+
+            <!-- EN Deletion -->
+            <div class="example-block">
+                <div class="example-topbar">
+                    <span class="lang-badge">EN</span>
+                    <span class="example-label">English Example</span>
+                </div>
+                <div class="example-body">
+                    <div class="transcript-grid">
+                        <div class="t-box orig">
+                            <div class="t-label">Original Transcript</div>
+                            <div>The stems of the tall glasses <span class="h-del">cracked and broke</span></div>
+                        </div>
+                        <div class="t-box edit">
+                            <div class="t-label">Edited Transcript</div>
+                            <div>The stems of the tall glasses</div>
+                        </div>
+                    </div>
+                    <div class="audio-scroll">
+                        <div class="audio-comparison" data-section="speechEdit" data-index="4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ZH Deletion -->
+            <div class="example-block">
+                <div class="example-topbar">
+                    <span class="lang-badge zh">ZH</span>
+                    <span class="example-label">Chinese Example</span>
+                </div>
+                <div class="example-body">
+                    <div class="transcript-grid">
+                        <div class="t-box orig">
+                            <div class="t-label">原始文本</div>
+                            <div><span class="h-del">另外</span>根据中央气象台的未来七天降雨预报</div>
+                        </div>
+                        <div class="t-box edit">
+                            <div class="t-label">编辑后文本</div>
+                            <div>根据中央气象台的未来七天降雨预报</div>
+                        </div>
+                    </div>
+                    <div class="audio-scroll">
+                        <div class="audio-comparison" data-section="speechEdit" data-index="1"></div>
+                    </div>
+                </div>
+            </div>
+        </div><!-- /deletion -->
+
+        <hr class="task-sep">
+
+        <!-- ══════ SUBSTITUTION ══════ -->
+        <div class="task-block" id="task-substitution">
+            <div class="task-heading">
+                <div class="task-icon icon-sub">⇄</div>
+                <h3>Substitution Task</h3>
+            </div>
+
+            <!-- EN Substitution -->
+            <div class="example-block">
+                <div class="example-topbar">
+                    <span class="lang-badge">EN</span>
+                    <span class="example-label">English Example</span>
+                </div>
+                <div class="example-body">
+                    <div class="transcript-grid">
+                        <div class="t-box orig">
+                            <div class="t-label">Original Transcript</div>
+                            <div>Women are selling grains in a stall in <span class="h-sold">an urban environment</span></div>
+                        </div>
+                        <div class="t-box edit">
+                            <div class="t-label">Edited Transcript</div>
+                            <div>Women are selling grains in a stall in <span class="h-snew">a city setting</span></div>
+                        </div>
+                    </div>
+                    <div class="audio-scroll">
+                        <div class="audio-comparison" data-section="speechEdit" data-index="5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ZH Substitution -->
+            <div class="example-block">
+                <div class="example-topbar">
+                    <span class="lang-badge zh">ZH</span>
+                    <span class="example-label">Chinese Example</span>
+                </div>
+                <div class="example-body">
+                    <div class="transcript-grid">
+                        <div class="t-box orig">
+                            <div class="t-label">原始文本</div>
+                            <div>消费者更倾向于用<span class="h-sold">衣服</span>彰显自身的个性与独特</div>
+                        </div>
+                        <div class="t-box edit">
+                            <div class="t-label">编辑后文本</div>
+                            <div>消费者更倾向于用<span class="h-snew">配饰</span>彰显自身的个性与独特</div>
+                        </div>
+                    </div>
+                    <div class="audio-scroll">
+                        <div class="audio-comparison" data-section="speechEdit" data-index="2"></div>
+                    </div>
+                </div>
+            </div>
+        </div><!-- /substitution -->
+
+    </div><!-- /speech-editing-demo -->
+
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         ZERO-SHOT TTS DEMO
+    ═══════════════════════════════════════════════════════════════ -->
+    <div class="demo-card" id="zero-shot-tts-demo">
+
+        <div class="section-title">
+            <h2>Zero-Shot TTS Demo</h2>
+            <p>English &amp; Chinese</p>
+        </div>
+        <div class="section-divider"></div>
+
+        <!-- EN Standard -->
+        <div class="task-block">
+            <div class="subset-heading">
+                <span class="lang-badge">EN</span>
+                <h3>English</h3>
+                <span class="subset-badge standard">Standard</span>
+            </div>
+            <div class="tts-info-grid">
+                <div class="tts-info-box prompt-box">
+                    <div class="t-label">Prompt Text (Reference)</div>
+                    <div id="tts-en-std-prompt"></div>
+                </div>
+                <div class="tts-info-box target-box">
+                    <div class="t-label">Target Text (to synthesize)</div>
+                    <div id="tts-en-std-target"></div>
+                </div>
+            </div>
+            <div class="audio-scroll">
+                <div class="audio-comparison" data-section="zeroShotTts" data-index="2" data-tts="true"></div>
+            </div>
+        </div>
+
+        <hr class="task-sep">
+
+        <!-- ZH Standard -->
+        <div class="task-block">
+            <div class="subset-heading">
+                <span class="lang-badge zh">ZH</span>
+                <h3>中文</h3>
+                <span class="subset-badge standard">Standard</span>
+            </div>
+            <div class="tts-info-grid">
+                <div class="tts-info-box prompt-box">
+                    <div class="t-label">提示文本（参考）</div>
+                    <div id="tts-zh-std-prompt"></div>
+                </div>
+                <div class="tts-info-box target-box">
+                    <div class="t-label">目标文本（合成内容）</div>
+                    <div id="tts-zh-std-target"></div>
+                </div>
+            </div>
+            <div class="audio-scroll">
+                <div class="audio-comparison" data-section="zeroShotTts" data-index="0" data-tts="true"></div>
+            </div>
+        </div>
+
+        <hr class="task-sep">
+
+        <!-- EN Hard -->
+        <div class="task-block">
+            <div class="subset-heading">
+                <span class="lang-badge">EN</span>
+                <h3>English</h3>
+                <span class="subset-badge hard">Hard</span>
+            </div>
+            <div class="tts-info-grid">
+                <div class="tts-info-box prompt-box">
+                    <div class="t-label">Prompt Text (Reference)</div>
+                    <div id="tts-en-hard-prompt"></div>
+                </div>
+                <div class="tts-info-box target-box">
+                    <div class="t-label">Target Text (to synthesize)</div>
+                    <div id="tts-en-hard-target"></div>
+                </div>
+            </div>
+            <div class="audio-scroll">
+                <div class="audio-comparison" data-section="zeroShotTts" data-index="3" data-tts="true"></div>
+            </div>
+        </div>
+
+        <hr class="task-sep">
+
+        <!-- ZH Hard -->
+        <div class="task-block">
+            <div class="subset-heading">
+                <span class="lang-badge zh">ZH</span>
+                <h3>中文</h3>
+                <span class="subset-badge hard">Hard</span>
+            </div>
+            <div class="tts-info-grid">
+                <div class="tts-info-box prompt-box">
+                    <div class="t-label">提示文本（参考）</div>
+                    <div id="tts-zh-hard-prompt"></div>
+                </div>
+                <div class="tts-info-box target-box">
+                    <div class="t-label">目标文本（合成内容）</div>
+                    <div id="tts-zh-hard-target"></div>
+                </div>
+            </div>
+            <div class="audio-scroll">
+                <div class="audio-comparison" data-section="zeroShotTts" data-index="1" data-tts="true"></div>
+            </div>
+        </div>
+
+    </div><!-- /zero-shot-tts-demo -->
+
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         MULTILINGUAL ZERO-SHOT TTS DEMO
+    ═══════════════════════════════════════════════════════════════ -->
+    <div class="demo-card" id="multilingual-zero-shot-tts-demo">
+
+        <div class="section-title">
+            <h2>Multilingual Zero-Shot TTS Demo</h2>
+            <p>English · Chinese · Japanese · Korean</p>
+        </div>
+        <div class="section-divider"></div>
+
+        <div id="multilingual-zero-shot-list" class="multilingual-list"></div>
+
+    </div><!-- /multilingual-zero-shot-tts-demo -->
+
+
+    <!-- ═══════════════════════ ACKNOWLEDGEMENTS ═══════════════════ -->
+    <div class="card-classic">
+        <h2 class="text-center mb-4">Acknowledgements</h2>
+        <p style="line-height:1.8;">This work builds upon several excellent open-source projects:</p>
+        <ul style="line-height:1.8;">
+            <li>We borrowed a lot of code from <a href="https://github.com/FunAudioLLM/CosyVoice" target="_blank">CosyVoice</a>.</li>
+            <li>We borrowed a lot of code from <a href="https://github.com/NVIDIA/BigVGAN" target="_blank">BigVGAN</a>.</li>
+            <li>We borrowed a lot of code from <a href="https://github.com/verl-project/verl" target="_blank">verl</a>.</li>
+            <li>We borrowed a lot of code from <a href="https://github.com/wenet-e2e/wenet" target="_blank">WeNet</a>.</li>
+            <li>The template for this demo page is adapted from <a href="https://github.com/FunAudioLLM/FunAudioLLM.github.io" target="_blank">FunAudioLLM</a>.</li>
+        </ul>
+        <p style="line-height:1.8; margin-top:14px;">
+            We are deeply grateful to the authors and contributors of these projects for their outstanding work and for making their code publicly available.
+        </p>
+    </div>
+
+    <!-- ═══════════════════════ DISCLAIMER ═══════════════════════ -->
+    <div class="card-classic">
+        <h2 class="text-center mb-3">Disclaimer</h2>
+        <p>The content provided above is for academic purposes only and is intended to demonstrate technical capabilities. Some examples are sourced from the internet. If any content infringes on your rights, please contact us to request its removal.</p>
+    </div>
+
+</div><!-- /page-wrap -->
+
+
+<!-- ─── Manifest + Rendering ─────────────────────────────────── -->
+<script src="data/cosyedit2_demo_manifest.js"></script>
+<script>
+(function () {
+    'use strict';
+
+    /* Our model identifier */
+    const OUR_MODEL = 'CosyEdit2';
+
+    /* ── Build an audio <table> from a manifest entry ─────────── */
+    function buildAudioTable(entry, isTts, noteOverride) {
+        const refLabel  = isTts ? 'Prompt Speech<br><small>(GT)</small>' : 'Original Speech<br><small>(GT)</small>';
+        const refPath   = entry.reference.path;
+        const models    = entry.targets;
+
+        /* Determine column order: GT first, our model second, rest in order */
+        const ourEntry   = models.find(m => m.model === OUR_MODEL);
+        const otherModels = models.filter(m => m.model !== OUR_MODEL);
+
+        const allCols = [
+            { model: 'Ground Truth', path: refPath, isGT: true },
+            ...(ourEntry ? [{ model: ourEntry.model, path: ourEntry.path, isOurs: true }] : []),
+            ...otherModels.map(m => ({ model: m.model, path: m.path }))
+        ];
+
+        let thead = '<tr>';
+        allCols.forEach(col => {
+            const cls = col.isOurs ? 'col-ours' : '';
+            let label = col.model;
+            let tag = '';
+            if (col.isGT)   tag = '<span class="gt-tag">Reference</span>';
+            if (col.isOurs) tag = '<span class="ours-tag">★ Ours</span>';
+            if (!isTts && !col.isGT && !col.isOurs && col.model.includes('CosyVoice2')) tag = '<span class="zs-tag">Zero-shot TTS Setting</span>';
+            thead += `<th class="${cls}">${escHtml(label)}${tag}</th>`;
+        });
+        thead += '</tr>';
+
+        let tbody = '<tr>';
+        allCols.forEach(col => {
+            const cls = col.isOurs ? 'col-ours' : '';
+            tbody += `<td class="${cls}"><audio controls><source src="${escHtml(col.path)}" type="audio/wav">Your browser does not support audio.</audio></td>`;
+        });
+        tbody += '</tr>';
+
+        const noteText = noteOverride ?? entry.note ?? '';
+        const noteHtml = noteText
+            ? `<div class="audio-note"><span class="audio-note-icon">💡</span><span>${escHtml(noteText)}</span></div>`
+            : '';
+
+        return `<table class="audio-tbl"><thead>${thead}</thead><tbody>${tbody}</tbody></table>${noteHtml}`;
+    }
+
+    function escHtml(s) {
+        return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    /* ── Inject TTS prompt/target text ──────────────────────────── */
+    function injectTtsText(id, text) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+    }
+
+    function badgeClass(language) {
+        return ['zh', 'ja', 'ko'].includes(language) ? ` ${language}` : '';
+    }
+
+    function buildMultilingualExample(entry) {
+        const subsetClass = entry.subset === 'hard' ? 'hard' : 'standard';
+        const langCode = String(entry.language || '').toUpperCase();
+
+        return `
+            <div class="example-block">
+                <div class="example-topbar">
+                    <div class="multilingual-title">
+                        <span class="lang-badge${badgeClass(entry.language)}">${escHtml(langCode)}</span>
+                        <span class="example-label">${escHtml(entry.languageLabel)} · ${escHtml(entry.nativeLabel)}</span>
+                        <span class="subset-badge ${escHtml(subsetClass)}">${escHtml(entry.subsetLabel)}</span>
+                    </div>
+                </div>
+                <div class="example-body">
+                    <div class="tts-info-grid">
+                        <div class="tts-info-box prompt-box">
+                            <div class="t-label">Prompt Text (Reference)</div>
+                            <div>${escHtml(entry.promptText)}</div>
+                        </div>
+                        <div class="tts-info-box target-box">
+                            <div class="t-label">Target Text (to synthesize)</div>
+                            <div>${escHtml(entry.targetText)}</div>
+                        </div>
+                    </div>
+                    <div class="audio-scroll">
+                        ${buildAudioTable(entry, true, entry.note)}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderMultilingualDemo() {
+        const el = document.getElementById('multilingual-zero-shot-list');
+        if (!el) return;
+
+        const examples = window.COSYEDIT2_DEMO_DATA?.multilingualZeroShotTts;
+        if (!examples?.length) {
+            el.innerHTML = '<p class="text-muted small">Audio unavailable.</p>';
+            return;
+        }
+
+        el.innerHTML = examples.map(buildMultilingualExample).join('');
+    }
+
+    /* ── Main rendering pass ─────────────────────────────────────── */
+    function render() {
+        const data = window.COSYEDIT2_DEMO_DATA;
+        if (!data) { console.error('Manifest not loaded'); return; }
+
+        /* Inject TTS text labels */
+        const ttsMap = [
+            { idx: 2, pid: 'tts-en-std-prompt',  tid: 'tts-en-std-target'  },
+            { idx: 0, pid: 'tts-zh-std-prompt',   tid: 'tts-zh-std-target'  },
+            { idx: 3, pid: 'tts-en-hard-prompt',  tid: 'tts-en-hard-target' },
+            { idx: 1, pid: 'tts-zh-hard-prompt',  tid: 'tts-zh-hard-target' },
+        ];
+        ttsMap.forEach(({ idx, pid, tid }) => {
+            const entry = data.zeroShotTts[idx];
+            if (!entry) return;
+            injectTtsText(pid, entry.promptText);
+            injectTtsText(tid, entry.targetText);
+        });
+
+        /* Render all audio comparison containers */
+        document.querySelectorAll('.audio-comparison').forEach(el => {
+            const section  = el.dataset.section;   /* 'speechEdit' | 'zeroShotTts' */
+            const idx      = parseInt(el.dataset.index, 10);
+            const isTts    = el.dataset.tts === 'true';
+            const noteOverride = el.dataset.note || undefined;
+            const entry    = data[section]?.[idx];
+            if (!entry) { el.innerHTML = '<p class="text-muted small">Audio unavailable.</p>'; return; }
+            el.innerHTML = buildAudioTable(entry, isTts, noteOverride);
+        });
+
+        renderMultilingualDemo();
+    }
+
+    /* Run after DOM + manifest are both ready */
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', render);
+    } else {
+        render();
+    }
+})();
+</script>
+
+</body>
+</html>
