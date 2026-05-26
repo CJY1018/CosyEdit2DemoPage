@@ -11,7 +11,7 @@ window.COSYEDIT2_DEMO_DATA = {
         "label": "Original Speech (GT)",
         "path": "wavs/speech_edit/GroundTruth/zh/insertion/00004931-00000024.wav"
       },
-      "note": "Note: The pronunciation of the character '急' involves a tone modification or mispronunciation.",
+      "note": "Note: The pronunciation of the character '急' involves a tone modification or mispronunciation. CosyEdit2 is able to preserve this detail in the edited speech.",
       "targets": [
         { "model": "CosyEdit2",   "path": "wavs/speech_edit/CosyEdit2/zh/insertion/00004931-00000024.wav" },
         { "model": "CosyVoice2",  "path": "wavs/speech_edit/CosyVoice2/zh/insertion/00004931-00000024.wav" },
@@ -31,7 +31,7 @@ window.COSYEDIT2_DEMO_DATA = {
         "label": "Original Speech (GT)",
         "path": "wavs/speech_edit/GroundTruth/zh/deletion/00004648-00000033.wav"
       },
-      'note': "Note: Two short audio click (or tapping sound) can be heard right at the moment the speaker says '未' and '七'.",
+      "note": "Note: Two short audio click (or tapping sound) can be heard right at the moment the speaker says '未' and '七'. CosyEdit2 is able to preserve this detail in the edited speech.",
       "targets": [
         { "model": "CosyEdit2",   "path": "wavs/speech_edit/CosyEdit2/zh/deletion/00004648-00000033.wav" },
         { "model": "CosyVoice2",  "path": "wavs/speech_edit/CosyVoice2/zh/deletion/00004648-00000033.wav" },
@@ -90,7 +90,7 @@ window.COSYEDIT2_DEMO_DATA = {
         "label": "Original Speech (GT)",
         "path": "wavs/speech_edit/GroundTruth/en/deletion/common_voice_en_17851231.wav"
       },
-      'note': "Note: A short audio click (or tapping sound) can be heard right at the moment the speaker says 'stems'.",
+      "note": "Note: A short audio click (or tapping sound) can be heard right at the moment the speaker says 'stems'. CosyEdit2 is able to preserve this detail in the edited speech.",
       "targets": [
         { "model": "CosyEdit2",   "path": "wavs/speech_edit/CosyEdit2/en/deletion/common_voice_en_17851231.wav" },
         { "model": "CosyEdit",    "path": "wavs/speech_edit/CosyEdit/en/deletion/common_voice_en_17851231.wav" },
@@ -111,7 +111,7 @@ window.COSYEDIT2_DEMO_DATA = {
         "label": "Original Speech (GT)",
         "path": "wavs/speech_edit/GroundTruth/en/substitution/common_voice_en_591530.wav"
       },
-      "note": "Note: A short audio click (or tapping sound) can be heard right at the moment the speaker says 'selling'.",
+      "note": "Note: A short audio click (or tapping sound) can be heard right at the moment the speaker says 'selling'. CosyEdit2 is able to preserve this detail in the edited speech.",
       "targets": [
         { "model": "CosyEdit2",   "path": "wavs/speech_edit/CosyEdit2/en/substitution/common_voice_en_591530.wav" },
         { "model": "CosyEdit",    "path": "wavs/speech_edit/CosyEdit/en/substitution/common_voice_en_591530.wav" },
