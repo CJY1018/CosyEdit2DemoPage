@@ -273,5 +273,37 @@ window.COSYEDIT2_DEMO_DATA = {
         { "model": "VoiceCraft-X","path": "wavs/multilingual-zero-shot_tts/VoiceCraft-X/ko/standard/uttid_457.wav" }
       ]
     }
+  ],
+  "paralinguisticEventEditing": [
+    {
+      "language": "zh",
+      "languageLabel": "Chinese",
+      "event": "laughter",
+      "eventLabel": "Laughter",
+      "originalText": "希望你以后能够做的比我还好呦。",
+      "targetText": "希望你以后[laughter][laughter]能够做的比我还好呦。[laughter][laughter][laughter]",
+      "reference": {
+        "label": "Original Speech (GT)",
+        "path": "wavs/paralinguistic_event_editing/Prompt_Wav/laughter/paralinguistic_prompt1.wav"
+      },
+      "targets": [
+        { "model": "CosyEdit2", "path": "wavs/paralinguistic_event_editing/CosyEdit2/laughter/laughter.wav" }
+      ]
+    },
+    {
+      "language": "en",
+      "languageLabel": "English",
+      "event": "cough",
+      "eventLabel": "Cough & Breath",
+      "originalText": "I woke up feeling exhausted with a sore throat and now this dry cough won't quit.",
+      "targetText": "[cough] [cough] I woke up feeling exhausted [cough] [cough] with a sore throat and now this [breath] dry cough won't quit.",
+      "reference": {
+        "label": "Original Speech (GT)",
+        "path": "wavs/paralinguistic_event_editing/Prompt_Wav/cough/paralinguistic_prompt2.wav"
+      },
+      "targets": [
+        { "model": "CosyEdit2", "path": "wavs/paralinguistic_event_editing/CosyEdit2/cough/cough.wav" }
+      ]
+    }
   ]
 };

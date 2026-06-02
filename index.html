@@ -486,6 +486,20 @@
         .subset-badge.standard { background: #dbeafe; color: #1d4ed8; }
         .subset-badge.hard     { background: #fef3c7; color: #92400e; }
 
+        .event-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .event-badge.laughter { background: #fff7ed; color: #c2410c; }
+        .event-badge.cough    { background: #eef2ff; color: #4338ca; }
+
         /* ─── Multilingual TTS Demo ─────────────────────────────── */
         .multilingual-list {
             display: grid;
@@ -538,7 +552,7 @@
             border-radius: 12px;
             box-shadow: 0 4px 24px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
             padding: 50px 50px;
-            margin: 16px 0;
+            margin: 44px 0;
             border: 1px solid var(--border-light);
         }
 
@@ -614,6 +628,7 @@
             </li>
             <li><a href="#zero-shot-tts-demo">Zero-Shot TTS Demo</a></li>
             <li><a href="#multilingual-zero-shot-tts-demo">Multilingual Zero-Shot TTS Demo</a></li>
+            <li><a href="#paralinguistic-event-editing-demo">Paralinguistic Event Editing Demo</a></li>
         </ul>
     </div>
 
@@ -934,6 +949,22 @@
     </div><!-- /multilingual-zero-shot-tts-demo -->
 
 
+    <!-- ═══════════════════════════════════════════════════════════════
+         PARALINGUISTIC EVENT EDITING DEMO
+    ═══════════════════════════════════════════════════════════════ -->
+    <div class="demo-card" id="paralinguistic-event-editing-demo">
+
+        <div class="section-title">
+            <h2>Paralinguistic Event Editing Demo</h2>
+            <p>Laughter · Cough · Breath</p>
+        </div>
+        <div class="section-divider"></div>
+
+        <div id="paralinguistic-event-list" class="multilingual-list"></div>
+
+    </div><!-- /paralinguistic-event-editing-demo -->
+
+
     <!-- ═══════════════════════ ACKNOWLEDGEMENTS ═══════════════════ -->
     <div class="card-classic">
         <h2 class="text-center mb-4">Acknowledgements</h2>
@@ -1025,6 +1056,15 @@
         return ['zh', 'ja', 'ko'].includes(language) ? ` ${language}` : '';
     }
 
+    function eventBadgeClass(event) {
+        const key = String(event || '').toLowerCase();
+        return key ? ` ${key}` : '';
+    }
+
+    function highlightEventTags(text) {
+        return escHtml(text).replace(/\[[^\]]+\]/g, tag => `<span class="h-ins">${tag}</span>`);
+    }
+
     function buildMultilingualExample(entry) {
         const subsetClass = entry.subset === 'hard' ? 'hard' : 'standard';
         const langCode = String(entry.language || '').toUpperCase();
@@ -1070,6 +1110,50 @@
         el.innerHTML = examples.map(buildMultilingualExample).join('');
     }
 
+    function buildParalinguisticEventExample(entry) {
+        const langCode = String(entry.language || '').toUpperCase();
+
+        return `
+            <div class="example-block">
+                <div class="example-topbar">
+                    <div class="multilingual-title">
+                        <span class="lang-badge${badgeClass(entry.language)}">${escHtml(langCode)}</span>
+                        <span class="example-label">${escHtml(entry.languageLabel)} Example</span>
+                        <span class="event-badge${eventBadgeClass(entry.event)}">${escHtml(entry.eventLabel)}</span>
+                    </div>
+                </div>
+                <div class="example-body">
+                    <div class="transcript-grid">
+                        <div class="t-box orig">
+                            <div class="t-label">Original Transcript</div>
+                            <div>${escHtml(entry.originalText)}</div>
+                        </div>
+                        <div class="t-box edit">
+                            <div class="t-label">Edited Transcript</div>
+                            <div>${highlightEventTags(entry.targetText)}</div>
+                        </div>
+                    </div>
+                    <div class="audio-scroll">
+                        ${buildAudioTable(entry, false, entry.note)}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderParalinguisticEventDemo() {
+        const el = document.getElementById('paralinguistic-event-list');
+        if (!el) return;
+
+        const examples = window.COSYEDIT2_DEMO_DATA?.paralinguisticEventEditing;
+        if (!examples?.length) {
+            el.innerHTML = '<p class="text-muted small">Audio unavailable.</p>';
+            return;
+        }
+
+        el.innerHTML = examples.map(buildParalinguisticEventExample).join('');
+    }
+
     /* ── Main rendering pass ─────────────────────────────────────── */
     function render() {
         const data = window.COSYEDIT2_DEMO_DATA;
@@ -1101,6 +1185,7 @@
         });
 
         renderMultilingualDemo();
+        renderParalinguisticEventDemo();
     }
 
     /* Run after DOM + manifest are both ready */
